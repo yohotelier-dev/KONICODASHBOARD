@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kónico Tuluá · Dashboard de Socios · Jun 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap');
+
+  :root {
+    --lime: #CAFF00;
+    --lime-dark: #9ECC00;
+    --black: #111111;
+    --dark: #1C1C1C;
+    --mid: #2A2A2A;
+    --card: #222222;
+    --border: rgba(255,255,255,0.08);
+    --text: #FFFFFF;
+    --muted: #888888;
+    --subtle: #555555;
+    --red: #FF4444;
+    --red-bg: rgba(255,68,68,0.12);
+    --green: #22C55E;
+    --green-bg: rgba(34,197,94,0.12);
+    --amber: #F59E0B;
+    --amber-bg: rgba(245,158,11,0.12);
+    --blue: #60A5FA;
+    --blue-bg: rgba(96,165,250,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--dark);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-mark {
+    width: 32px;
+    height: 32px;
+    background: var(--lime);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--black);
+    letter-spacing: -1px;
+  }
+  .logo-text {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--text);
+  }
+  .logo-sub {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .header-badge {
+    background: var(--mid);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .header-badge span { color: var(--lime); font-weight: 600; }
+
+  /* ── NAV TABS ── */
+  .nav {
+    background: var(--dark);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    gap: 4px;
+  }
+  .nav-btn {
+    background: none;
+    border: none;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color 0.15s, border-color 0.15s;
+    font-family: 'Inter', sans-serif;
+    white-space: nowrap;
+  }
+  .nav-btn:hover { color: var(--text); }
+  .nav-btn.active { color: var(--lime); border-bottom-color: var(--lime); }
+
+  /* ── MAIN LAYOUT ── */
+  .main { padding: 28px 32px; max-width: 1400px; }
+
+  /* ── SECTION TITLE ── */
+  .section { display: none; }
+  .section.active { display: block; }
+  .section-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .section-sub { font-size: 12px; color: var(--muted); margin-bottom: 24px; }
+
+  /* ── KPI GRID ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .kpi-card.accent { background: var(--lime); border-color: var(--lime); }
+  .kpi-card.accent .kpi-label { color: rgba(0,0,0,0.55); }
+  .kpi-card.accent .kpi-value { color: var(--black); }
+  .kpi-card.accent .kpi-delta { color: rgba(0,0,0,0.6); }
+  .kpi-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+  }
+  .kpi-value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .kpi-delta {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .kpi-delta.up { color: var(--green); }
+  .kpi-delta.down { color: var(--red); }
+  .kpi-delta.warn { color: var(--amber); }
+
+  /* ── CHARTS GRID ── */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .charts-grid.full { grid-template-columns: 1fr; }
+  .charts-grid.three { grid-template-columns: 2fr 1fr; }
+
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .chart-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .chart-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  /* ── ALERTS ── */
+  .alerts-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+  .alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border-left: 3px solid;
+    font-size: 13px;
+  }
+  .alert.red { background: var(--red-bg); border-color: var(--red); }
+  .alert.amber { background: var(--amber-bg); border-color: var(--amber); }
+  .alert.green { background: var(--green-bg); border-color: var(--green); }
+  .alert-icon { font-size: 16px; margin-top: 1px; flex-shrink: 0; }
+  .alert.red .alert-icon { color: var(--red); }
+  .alert.amber .alert-icon { color: var(--amber); }
+  .alert.green .alert-icon { color: var(--green); }
+  .alert-title { font-weight: 600; color: var(--text); margin-bottom: 3px; }
+  .alert-body { color: #aaa; line-height: 1.5; }
+
+  /* ── TABLES ── */
+  .table-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .table-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .table-head span { font-size: 11px; color: var(--muted); font-weight: 400; }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    padding: 10px 18px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  td {
+    padding: 11px 18px;
+    font-size: 13px;
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  .td-num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; }
+  .td-muted { color: var(--muted); }
+
+  /* ── BADGES ── */
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge-green { background: var(--green-bg); color: var(--green); }
+  .badge-red { background: var(--red-bg); color: var(--red); }
+  .badge-amber { background: var(--amber-bg); color: var(--amber); }
+  .badge-blue { background: var(--blue-bg); color: var(--blue); }
+  .badge-lime { background: rgba(202,255,0,0.15); color: var(--lime); }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  /* ── PLAN TABLE ── */
+  .plan-row {
+    display: grid;
+    grid-template-columns: 32px 1fr 100px 110px 140px;
+    gap: 12px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    align-items: start;
+    font-size: 13px;
+  }
+  .plan-row:last-child { border-bottom: none; }
+  .plan-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--mid);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .plan-num.critical { background: rgba(255,68,68,0.15); color: var(--red); }
+  .plan-num.high { background: rgba(34,197,94,0.15); color: var(--green); }
+  .plan-num.medium { background: var(--amber-bg); color: var(--amber); }
+  .plan-num.strategic { background: rgba(202,255,0,0.12); color: var(--lime); }
+  .plan-desc { color: var(--text); line-height: 1.5; }
+  .plan-kpi { color: var(--muted); font-size: 12px; }
+
+  /* ── INDICATORS GRID ── */
+  .ind-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .ind-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .ind-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .ind-icon.ok { background: var(--green-bg); color: var(--green); }
+  .ind-icon.fail { background: var(--red-bg); color: var(--red); }
+  .ind-icon.warn { background: var(--amber-bg); color: var(--amber); }
+  .ind-label { font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+  .ind-row { display: flex; align-items: baseline; gap: 8px; }
+  .ind-value { font-size: 18px; font-weight: 700; font-family: 'Space Grotesk', sans-serif; }
+  .ind-meta { font-size: 11px; color: var(--muted); }
+
+  /* ── SEPARATOR ── */
+  .sep {
+    background: var(--mid);
+    border-radius: 4px;
+    padding: 8px 14px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin: 16px 0 10px;
+  }
+
+  /* ── BAR FILL ── */
+  .bar-bg { background: var(--mid); border-radius: 4px; height: 6px; overflow: hidden; margin-top: 6px; }
+  .bar-fill { height: 100%; border-radius: 4px; background: var(--lime); }
+  .bar-fill.red { background: var(--red); }
+  .bar-fill.amber { background: var(--amber); }
+  .bar-fill.green { background: var(--green); }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+  @media (max-width: 768px) {
+    .main { padding: 16px; }
+    .charts-grid { grid-template-columns: 1fr; }
+    .two-col, .three-col { grid-template-columns: 1fr; }
+    .plan-row { grid-template-columns: 28px 1fr; }
+    .plan-row > *:nth-child(3), .plan-row > *:nth-child(4), .plan-row > *:nth-child(5) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">
+    <div class="logo-mark">K</div>
+    <div>
+      <div class="logo-text">Kónico Restaurante</div>
+      <div class="logo-sub">Tuluá, Valle del Cauca · Dashboard de Socios</div>
+    </div>
+  </div>
+  <div class="header-badge">
+    <span>13 días</span> operación · 7–19 jun 2026
+  </div>
+</header>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showTab('resumen')">Resumen</button>
+  <button class="nav-btn" onclick="showTab('ventas')">Ventas</button>
+  <button class="nav-btn" onclick="showTab('financiero')">Financiero</button>
+  <button class="nav-btn" onclick="showTab('flujo')">Flujo de Caja</button>
+  <button class="nav-btn" onclick="showTab('productos')">Productos</button>
+  <button class="nav-btn" onclick="showTab('horarios')">Horarios</button>
+  <button class="nav-btn" onclick="showTab('plan')">Plan 30-60 días</button>
+</nav>
+
+<div class="main">
+
+<!-- ══════════════════════ RESUMEN ══════════════════════ -->
+<section class="section active" id="tab-resumen">
+  <p class="section-title">Vista general del período</p>
+  <p class="section-sub">Primeros 13 días de operación · Datos de Loggro POS + Google Forms</p>
+
+  <div class="kpi-grid">
+    <div class="kpi-card accent">
+      <div class="kpi-label">Ventas netas totales</div>
+      <div class="kpi-value">$13,7M</div>
+      <div class="kpi-delta">334 transacciones</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Ticket promedio</div>
+      <div class="kpi-value">$40.644</div>
+      <div class="kpi-delta up">↑ +16% sobre meta $35K</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Total gastos registrados</div>
+      <div class="kpi-value">$7,7M</div>
+      <div class="kpi-delta">56,1% de ventas</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Utilidad operativa est.</div>
+      <div class="kpi-value">$6,0M</div>
+      <div class="kpi-delta warn">⚠ Faltan gastos fijos</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Flujo de caja neto</div>
+      <div class="kpi-value">$6,0M</div>
+      <div class="kpi-delta up">Período positivo</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Ventas / día promedio</div>
+      <div class="kpi-value">$1,05M</div>
+      <div class="kpi-delta">vs. $3,14M pico sáb</div>
+    </div>
+  </div>
+
+  <!-- Indicadores semáforo -->
+  <div class="ind-grid">
+    <div class="ind-card">
+      <div class="ind-icon ok">✓</div>
+      <div>
+        <div class="ind-label">Ticket promedio</div>
+        <div class="ind-row"><span class="ind-value" style="color:var(--green)">$40.644</span></div>
+        <div class="ind-meta">Meta $35K · <strong style="color:var(--green)">Superado</strong></div>
+        <div class="bar-bg"><div class="bar-fill green" style="width:100%"></div></div>
+      </div>
+    </div>
+    <div class="ind-card">
+      <div class="ind-icon ok">✓</div>
+      <div>
+        <div class="ind-label">% Gastos / Ventas</div>
+        <div class="ind-row"><span class="ind-value" style="color:var(--green)">56,1%</span></div>
+        <div class="ind-meta">Meta ≤65% · <strong style="color:var(--green)">OK</strong></div>
+        <div class="bar-bg"><div class="bar-fill green" style="width:86%"></div></div>
+      </div>
+    </div>
+    <div class="ind-card">
+      <div class="ind-icon ok">✓</div>
+      <div>
+        <div class="ind-label">% Costo alimentos</div>
+        <div class="ind-row"><span class="ind-value" style="color:var(--green)">31,8%</span></div>
+        <div class="ind-meta">Meta ≤35% · <strong style="color:var(--green)">OK</strong></div>
+        <div class="bar-bg"><div class="bar-fill green" style="width:91%"></div></div>
+      </div>
+    </div>
+    <div class="ind-card">
+      <div class="ind-icon ok">✓</div>
+      <div>
+        <div class="ind-label">% Nómina / Ventas</div>
+        <div class="ind-row"><span class="ind-value" style="color:var(--green)">21,4%</span></div>
+        <div class="ind-meta">Meta ≤30% · <strong style="color:var(--green)">Dentro de meta</strong></div>
+        <div class="bar-bg"><div class="bar-fill green" style="width:71%"></div></div>
+      </div>
+    </div>
+    <div class="ind-card">
+      <div class="ind-icon warn">?</div>
+      <div>
+        <div class="ind-label">% Marketing / Ventas</div>
+        <div class="ind-row"><span class="ind-value" style="color:var(--amber)">15,0%</span></div>
+        <div class="ind-meta"><strong style="color:var(--amber)">¿Recurrente o lanzamiento?</strong></div>
+        <div class="bar-bg"><div class="bar-fill amber" style="width:100%"></div></div>
+      </div>
+    </div>
+    <div class="ind-card">
+      <div class="ind-icon fail">!</div>
+      <div>
+        <div class="ind-label">Bebida attach rate</div>
+        <div class="ind-row"><span class="ind-value" style="color:var(--red)">57,5%</span></div>
+        <div class="ind-meta">Meta ≥75% · <strong style="color:var(--red)">142 órdenes sin bebida</strong></div>
+        <div class="bar-bg"><div class="bar-fill red" style="width:77%"></div></div>
+      </div>
+    </div>
+    <div class="ind-card">
+      <div class="ind-icon fail">!</div>
+      <div>
+        <div class="ind-label">Rappi delivery</div>
+        <div class="ind-row"><span class="ind-value" style="color:var(--red)">$0</span></div>
+        <div class="ind-meta"><strong style="color:var(--red)">Canal inactivo · 13 días sin delivery</strong></div>
+        <div class="bar-bg"><div class="bar-fill red" style="width:0%"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="alerts-list">
+    <div class="alert green">
+      <div class="alert-icon">✓</div>
+      <div>
+        <div class="alert-title">Nómina 21,4% · Dentro de meta ≤30%</div>
+        <div class="alert-body">Nómina real: Kelly anticipo $666K + Kelly+Sandra+Yeison $2.253.300 + bancos $17.226 = $2.936.526. Ratio sobre ventas: 21,4%. El indicador estaba incorrecto al mezclar nómina con marketing.</div>
+      </div>
+    </div>
+    <div class="alert amber">
+      <div class="alert-icon">○</div>
+      <div>
+        <div class="alert-title">Marketing lanzamiento $2.050.000 · 15% de ventas · ¿Recurrente?</div>
+        <div class="alert-body">Isabella redes $1,2M + Alex pauta $550K + Andrés $300K. La pregunta clave para la junta: ¿fue un costo excepcional de apertura o se repetirá cada mes? Si es recurrente, impacta directamente la rentabilidad mensual.</div>
+      </div>
+    </div>
+    <div class="alert red">
+      <div class="alert-icon">⚠</div>
+      <div>
+        <div class="alert-title">9 pagos sin soporte · $6.436.876 sin factura</div>
+        <div class="alert-body">Carne $1,45M · Redes $1,2M · Nómina $2,25M · Alex pauta $550K · Camarones $132K y otros. Recopilar soportes antes de la próxima reunión de socios.</div>
+      </div>
+    </div>
+    <div class="alert amber">
+      <div class="alert-icon">○</div>
+      <div>
+        <div class="alert-title">Diferencia de caja $2.796.510 el 19/jun</div>
+        <div class="alert-body">La nómina completa ($2,25M) se pagó de recaudo ese día. Requiere reconciliación formal contra la base de caja inicial.</div>
+      </div>
+    </div>
+    <div class="alert amber">
+      <div class="alert-icon">○</div>
+      <div>
+        <div class="alert-title">Rappi sin activar · Canal de delivery en $0</div>
+        <div class="alert-body">13 días sin ingresos delivery. Canal incremental sin costo de estructura adicional. Potencial +15-25% de ingresos. Asignado a Alejandro.</div>
+      </div>
+    </div>
+    <div class="alert green">
+      <div class="alert-icon">✓</div>
+      <div>
+        <div class="alert-title">Ticket promedio $40.644 · 16% sobre meta original</div>
+        <div class="alert-body">La meta inicial de $35.000 ya fue superada. Nueva meta sugerida: $45.000 sostenido 3 semanas consecutivas como gate para expansión.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ VENTAS ══════════════════════ -->
+<section class="section" id="tab-ventas">
+  <p class="section-title">Desempeño de ventas por día</p>
+  <p class="section-sub">POS Loggro · 334 transacciones · 13 días operados</p>
+
+  <div class="charts-grid full">
+    <div class="chart-card">
+      <div class="chart-title">Ventas diarias netas (COP)</div>
+      <div class="chart-sub">El sábado 13/jun (inauguración) = 3× un día normal</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#CAFF00"></div>Ventas del día</div>
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(202,255,0,0.25); border:1px dashed #CAFF00"></div>Promedio período</div>
+      </div>
+      <div class="chart-wrap" style="height:240px">
+        <canvas id="ventasDiarias" role="img" aria-label="Gráfico de barras de ventas diarias del 7 al 19 de junio 2026">Ventas diarias Kónico Tuluá del 7 al 19 de junio 2026</canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Ticket promedio por día</div>
+      <div class="chart-sub">Meta: $35.000 · Actual promedio: $40.644</div>
+      <div class="chart-wrap" style="height:220px">
+        <canvas id="ticketDia" role="img" aria-label="Ticket promedio por día de la semana">Ticket promedio diario Kónico Tuluá</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Transacciones por día</div>
+      <div class="chart-sub">Total: 334 órdenes en 13 días</div>
+      <div class="chart-wrap" style="height:220px">
+        <canvas id="txDia" role="img" aria-label="Número de transacciones por día">Transacciones por día Kónico Tuluá</canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-head">Detalle diario <span>Fuente: Loggro POS + Cierre de Caja</span></div>
+    <table>
+      <tr>
+        <th>Fecha</th><th>Día</th><th style="text-align:right">Ventas</th>
+        <th style="text-align:right">Tx</th><th style="text-align:right">Ticket</th>
+        <th>vs. Meta</th><th>Estado</th>
+      </tr>
+      <tr><td>07/jun</td><td class="td-muted">Dom</td><td class="td-num">$989.038</td><td class="td-num">25</td><td class="td-num">$39.562</td><td><span class="badge badge-green">+13%</span></td><td class="td-muted">1er día (socios)</td></tr>
+      <tr><td>08/jun</td><td class="td-muted">Lun</td><td class="td-num">$985.620</td><td class="td-num">30</td><td class="td-num">$32.854</td><td><span class="badge badge-red">-6%</span></td><td class="td-muted">Bajo ticket</td></tr>
+      <tr><td>09/jun</td><td class="td-muted">Mar</td><td class="td-num">$764.745</td><td class="td-num">19</td><td class="td-num">$40.250</td><td><span class="badge badge-green">+15%</span></td><td class="td-muted">~69K anulaciones</td></tr>
+      <tr><td>10/jun</td><td class="td-muted">Mié</td><td class="td-num">$709.748</td><td class="td-num">18</td><td class="td-num">$39.430</td><td><span class="badge badge-green">+13%</span></td><td class="td-muted">Gastos 81K en obs</td></tr>
+      <tr><td>11/jun</td><td class="td-muted">Jue</td><td class="td-num">$902.710</td><td class="td-num">18</td><td class="td-num">$50.150</td><td><span class="badge badge-lime">+43%</span></td><td class="td-muted">Mejor ticket L-J</td></tr>
+      <tr><td>12/jun</td><td class="td-muted">Vie</td><td class="td-num">$576.340</td><td class="td-num">17</td><td class="td-num">$33.902</td><td><span class="badge badge-red">-3%</span></td><td class="td-muted">Bajo volumen</td></tr>
+      <tr style="background:rgba(202,255,0,0.05)"><td><strong>13/jun</strong></td><td><strong class="td-muted">Sáb</strong></td><td class="td-num"><strong>$3.163.915</strong></td><td class="td-num"><strong>63</strong></td><td class="td-num"><strong>$50.221</strong></td><td><span class="badge badge-lime">🚀 ×3</span></td><td><strong style="color:var(--lime)">Inauguración</strong></td></tr>
+      <tr><td>14/jun</td><td class="td-muted">Dom</td><td class="td-num">$1.001.295</td><td class="td-num">28</td><td class="td-num">$35.760</td><td><span class="badge badge-green">+2%</span></td><td class="td-muted">Post-inauguración</td></tr>
+      <tr><td>15/jun</td><td class="td-muted">Lun</td><td class="td-num">$1.447.820</td><td class="td-num">38</td><td class="td-num">$38.101</td><td><span class="badge badge-green">+9%</span></td><td class="td-muted">Mejor lunes</td></tr>
+      <tr><td>16/jun</td><td class="td-muted">Mar</td><td class="td-num">$741.290</td><td class="td-num">13</td><td class="td-num">$57.022</td><td><span class="badge badge-lime">+63%</span></td><td class="td-muted">Mejor ticket período</td></tr>
+      <tr><td>17/jun</td><td class="td-muted">Mié</td><td class="td-num">$579.995</td><td class="td-num">17</td><td class="td-num">$34.117</td><td><span class="badge badge-red">-3%</span></td><td class="td-muted"></td></tr>
+      <tr><td>18/jun</td><td class="td-muted">Jue</td><td class="td-num">$528.370</td><td class="td-num">13</td><td class="td-num">$40.644</td><td><span class="badge badge-green">+16%</span></td><td class="td-muted">Bajo volumen</td></tr>
+      <tr><td>19/jun</td><td class="td-muted">Vie</td><td class="td-num">$1.273.645</td><td class="td-num">35</td><td class="td-num">$36.390</td><td><span class="badge badge-green">+4%</span></td><td class="td-muted">Cierre período</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════════════════ FINANCIERO ══════════════════════ -->
+<section class="section" id="tab-financiero">
+  <p class="section-title">Estado de ingresos y gastos</p>
+  <p class="section-sub">P&L operativo estimado · Período 7–19 jun 2026</p>
+
+  <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr)">
+    <div class="kpi-card accent">
+      <div class="kpi-label">Ventas netas POS</div>
+      <div class="kpi-value">$13,69M</div>
+      <div class="kpi-delta">100%</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Total OPEX registrado</div>
+      <div class="kpi-value">$7,39M</div>
+      <div class="kpi-delta">54,0% de ventas</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Gastos obs. pendientes</div>
+      <div class="kpi-value">$378.855</div>
+      <div class="kpi-delta warn">Sin formalizar aún</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Utilidad operativa est.</div>
+      <div class="kpi-value">$5,63M</div>
+      <div class="kpi-delta up">41,1% margen</div>
+    </div>
+  </div>
+
+  <div class="charts-grid three">
+    <div class="chart-card">
+      <div class="chart-title">Distribución de gastos por categoría</div>
+      <div class="chart-sub">Gastos formalizados en Form Pagos</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#E24B4A"></div>Nómina 38,2% · $2.936.526</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#1D9E75"></div>Insumos 30,2% · $2.316.163</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#7C3AED"></div>Marketing 26,7% · $2.050.000</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#888780"></div>Otros 4,9% · $374.060</div>
+      </div>
+      <div class="chart-wrap" style="height:230px">
+        <canvas id="gastosCat" role="img" aria-label="Gráfico de dona: Nómina 38%, Insumos 30%, Marketing 27%, Otros 5%">Gastos: Nómina 38%, Insumos 30%, Marketing 27%, Otros 5%</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Ingresos vs. Gastos acumulados</div>
+      <div class="chart-sub">Acumulado por semana del período</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#CAFF00"></div>Ingresos</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#E24B4A"></div>Gastos</div>
+      </div>
+      <div class="chart-wrap" style="height:230px">
+        <canvas id="ingVsGasto" role="img" aria-label="Gráfico de barras comparando ingresos y gastos por semana">Ingresos vs Gastos semanales</canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-head">P&L detallado por categoría <span>OPEX registrado en Form Pagos</span></div>
+    <table>
+      <tr><th>Categoría</th><th style="text-align:right">Monto</th><th style="text-align:right">% Ventas</th><th>Soportes</th><th>Nota</th></tr>
+      <tr><td><strong>Ventas netas POS</strong></td><td class="td-num"><strong style="color:var(--lime)">$13.689.791</strong></td><td class="td-num"><strong>100%</strong></td><td>—</td><td class="td-muted">Loggro POS</td></tr>
+      <tr><td>Nómina y salarios</td><td class="td-num">$2.936.526</td><td class="td-num" style="color:var(--green)">21,4% ✓</td><td><span class="badge badge-red">3 sin soporte</span></td><td class="td-muted">Kelly anticipo $666K + Kelly+Sandra+Yeison $2,25M + bancos $17K</td></tr>
+      <tr><td>Insumos y alimentos</td><td class="td-num">$2.316.163</td><td class="td-num">16,9%</td><td><span class="badge badge-red">4 sin soporte</span></td><td class="td-muted">Carnes, lácteos, verduras, bebidas</td></tr>
+      <tr style="background:rgba(245,158,11,0.04)"><td>Marketing y publicidad</td><td class="td-num">$2.050.000</td><td class="td-num" style="color:var(--amber)">15,0% ⚠</td><td><span class="badge badge-red">2 sin soporte</span></td><td class="td-muted" style="color:var(--amber)">Isabella $1,2M + Alex $550K + Andrés $300K · ¿recurrente o lanzamiento?</td></tr>
+      <tr><td>Aseo y limpieza</td><td class="td-num">$74.400</td><td class="td-num">0,5%</td><td><span class="badge badge-green">OK</span></td><td class="td-muted">Bolsas, guantes</td></tr>
+      <tr><td>Otros OPEX</td><td class="td-num">$152.700</td><td class="td-num">1,1%</td><td><span class="badge badge-amber">1 sin soporte</span></td><td class="td-muted">Comanderas + laminadas</td></tr>
+      <tr><td>CAPEX (no recurrente)</td><td class="td-num">$290.000</td><td class="td-num">2,1%</td><td><span class="badge badge-green">OK</span></td><td class="td-muted">Mesa auxiliar</td></tr>
+      <tr style="background:rgba(255,68,68,0.05)"><td>Gastos en obs. de caja (sin Form)</td><td class="td-num" style="color:var(--red)">$378.855</td><td class="td-num">2,8%</td><td><span class="badge badge-red">Sin formalizar</span></td><td class="td-muted">10/11/12/14/15 jun — pendientes</td></tr>
+      <tr style="background:rgba(202,255,0,0.06)"><td><strong>Utilidad operativa est.</strong></td><td class="td-num"><strong style="color:var(--lime)">$5.491.147</strong></td><td class="td-num"><strong>40,1%</strong></td><td>—</td><td class="td-muted">Sin gastos fijos (arriendo, servicios…)</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════════════════ FLUJO DE CAJA ══════════════════════ -->
+<section class="section" id="tab-flujo">
+  <p class="section-title">Flujo de caja diario</p>
+  <p class="section-sub">Cierre de caja Google Forms · Efectivo + Transferencias</p>
+
+  <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr)">
+    <div class="kpi-card">
+      <div class="kpi-label">Total recaudado</div>
+      <div class="kpi-value">$13,68M</div>
+      <div class="kpi-delta">Ef. + Transf.</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">% Efectivo</div>
+      <div class="kpi-value">45,8%</div>
+      <div class="kpi-delta up">Meta ≤60% ✓</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">% Transferencias</div>
+      <div class="kpi-value">54,2%</div>
+      <div class="kpi-delta up">Meta ≤100% ✓</div>
+    </div>
+    <div class="kpi-card accent">
+      <div class="kpi-label">Flujo neto acumulado</div>
+      <div class="kpi-value">$6,01M</div>
+      <div class="kpi-delta">Positivo al cierre</div>
+    </div>
+  </div>
+
+  <div class="charts-grid full">
+    <div class="chart-card">
+      <div class="chart-title">Flujo de caja diario acumulado</div>
+      <div class="chart-sub">Los días 17-19 muestran flujo negativo por concentración de pagos (nómina $2,25M + marketing $2,05M + insumos $1,58M pagados esos días)</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#CAFF00"></div>Ingresos diarios</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#E24B4A"></div>Pagos diarios</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#60A5FA"></div>Flujo acumulado</div>
+      </div>
+      <div class="chart-wrap" style="height:250px">
+        <canvas id="flujoDiario" role="img" aria-label="Flujo de caja diario e ingresos vs pagos durante el período">Flujo de caja diario Kónico Tuluá</canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Efectivo vs. Transferencias por día</div>
+      <div class="chart-sub">Mix de medios de pago recibidos</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#1D9E75"></div>Efectivo</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#378ADD"></div>Transferencias</div>
+      </div>
+      <div class="chart-wrap" style="height:220px">
+        <canvas id="mixPago" role="img" aria-label="Distribución de efectivo vs transferencias por día">Mix de pago diario</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Propinas del período</div>
+      <div class="chart-sub">Total acumulado: $106.916</div>
+      <div class="chart-wrap" style="height:220px">
+        <canvas id="propinasDia" role="img" aria-label="Propinas recibidas por día del período">Propinas por día</canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ PRODUCTOS ══════════════════════ -->
+<section class="section" id="tab-productos">
+  <p class="section-title">Análisis de productos y menú</p>
+  <p class="section-sub">1.251 líneas de venta · Loggro POS · Clasificación menu engineering</p>
+
+  <div class="charts-grid three">
+    <div class="chart-card">
+      <div class="chart-title">Top 8 productos por facturación</div>
+      <div class="chart-sub">Solo ítems con precio > $0</div>
+      <div class="chart-wrap" style="height:320px">
+        <canvas id="topProductos" role="img" aria-label="Ranking de productos por facturación en el período">Top productos por facturación Kónico</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Mix de categorías</div>
+      <div class="chart-sub">% de facturación total</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#CAFF00"></div>KONI-COMBOS 52%</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#1D9E75"></div>KONI-MAIZ 24%</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#378ADD"></div>Bebidas 12%</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#BA7517"></div>KONI-PIZZA 7%</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#888780"></div>Otros 5%</div>
+      </div>
+      <div class="chart-wrap" style="height:280px">
+        <canvas id="mixCat" role="img" aria-label="Mix de ventas por categoría de menú">Mix de categorías Kónico</canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="table-card">
+      <div class="table-head">Top combos <span>52,1% de la facturación total</span></div>
+      <table>
+        <tr><th>#</th><th>Producto</th><th style="text-align:right">Uds</th><th style="text-align:right">Facturación</th><th>Estado</th></tr>
+        <tr><td><strong style="color:var(--lime)">1</strong></td><td><strong>KONIZA</strong></td><td class="td-num">110</td><td class="td-num">$2.959.000</td><td><span class="badge badge-lime">⭐ Estrella</span></td></tr>
+        <tr><td><strong style="color:var(--lime)">2</strong></td><td><strong>KON-PLETO</strong></td><td class="td-num">50</td><td class="td-num">$2.745.000</td><td><span class="badge badge-lime">⭐ Estrella</span></td></tr>
+        <tr><td>3</td><td>ROPA VIEJA MAIZ</td><td class="td-num">117</td><td class="td-num">$1.694.600</td><td><span class="badge badge-lime">⭐ Estrella</span></td></tr>
+        <tr><td>4</td><td>IKÓNICO</td><td class="td-num">30</td><td class="td-num">$1.497.000</td><td><span class="badge badge-lime">⭐ Estrella</span></td></tr>
+        <tr><td>5</td><td>BUFALO SOLOMITO MAIZ</td><td class="td-num">62</td><td class="td-num">$595.400</td><td><span class="badge badge-lime">⭐ Estrella</span></td></tr>
+        <tr><td>6</td><td>HAWAIANO</td><td class="td-num">30</td><td class="td-num">$415.800</td><td><span class="badge badge-lime">⭐ Estrella</span></td></tr>
+        <tr><td>7</td><td>KONI-NUTELLA</td><td class="td-num">27</td><td class="td-num">$270.300</td><td><span class="badge badge-lime">⭐ Estrella</span></td></tr>
+        <tr><td>8</td><td>CAMARONES ORIENTALES</td><td class="td-num">16</td><td class="td-num">$149.400</td><td><span class="badge badge-amber">Rompecab.</span></td></tr>
+      </table>
+    </div>
+    <div class="table-card">
+      <div class="table-head">Top bebidas <span>11,8% de facturación total</span></div>
+      <table>
+        <tr><th>#</th><th>Bebida</th><th style="text-align:right">Uds</th><th style="text-align:right">Fact.</th><th>Margen</th></tr>
+        <tr><td>1</td><td>Agua</td><td class="td-num">82</td><td class="td-num">$369.400</td><td><span class="badge badge-red">Bajo</span></td></tr>
+        <tr><td>2</td><td>Coca-Cola Original</td><td class="td-num">56</td><td class="td-num">$230.100</td><td><span class="badge badge-amber">Medio</span></td></tr>
+        <tr><td>3</td><td>Soda Hatsu</td><td class="td-num">26</td><td class="td-num">$189.600</td><td><span class="badge badge-green">Alto</span></td></tr>
+        <tr><td>4</td><td>Soda Mandarina Fresa</td><td class="td-num">17</td><td class="td-num">$151.300</td><td><span class="badge badge-green">Alto</span></td></tr>
+        <tr><td>5</td><td>Soda</td><td class="td-num">29</td><td class="td-num">$106.200</td><td><span class="badge badge-green">Alto</span></td></tr>
+        <tr><td>6</td><td>Limonada Natural</td><td class="td-num">12</td><td class="td-num">$106.800</td><td><span class="badge badge-green">Alto</span></td></tr>
+        <tr><td>7</td><td>Té Hatsu</td><td class="td-num">12</td><td class="td-num">$99.800</td><td><span class="badge badge-green">Alto</span></td></tr>
+        <tr><td>8</td><td>Coca-Cola Zero</td><td class="td-num">22</td><td class="td-num">$70.800</td><td><span class="badge badge-amber">Medio</span></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="chart-card" style="margin-top:0">
+    <div class="chart-title">Oportunidad bebidas · Attach rate</div>
+    <div class="chart-sub">El 42,5% de las órdenes NO incluye bebida — ingreso potencial de $170K–$355K por período</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;padding:8px 0">
+      <div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px">Órdenes sin bebida (meta: reducir a 25%)</div>
+        <div style="font-size:28px;font-weight:700;color:var(--red);font-family:'Space Grotesk',sans-serif">42,5%</div>
+        <div class="bar-bg" style="margin-top:10px"><div class="bar-fill red" style="width:42.5%"></div></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px">142 de 334 órdenes</div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px">Órdenes con bebida actual</div>
+        <div style="font-size:28px;font-weight:700;color:var(--amber);font-family:'Space Grotesk',sans-serif">57,5%</div>
+        <div class="bar-bg" style="margin-top:10px"><div class="bar-fill amber" style="width:57.5%"></div></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px">192 de 334 órdenes</div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px">Meta attach rate</div>
+        <div style="font-size:28px;font-weight:700;color:var(--green);font-family:'Space Grotesk',sans-serif">≥75%</div>
+        <div class="bar-bg" style="margin-top:10px"><div class="bar-fill green" style="width:75%"></div></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px">Script de venta en caja</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ HORARIOS ══════════════════════ -->
+<section class="section" id="tab-horarios">
+  <p class="section-title">Análisis de horarios y franjas</p>
+  <p class="section-sub">Distribución de ventas por hora · Horas valle, pico y oportunidades</p>
+
+  <div class="kpi-grid" style="grid-template-columns:repeat(5,1fr)">
+    <div class="kpi-card">
+      <div class="kpi-label">Cena 18-21h</div>
+      <div class="kpi-value">58,3%</div>
+      <div class="kpi-delta up">✓ Hora pico principal</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Noche 21h+</div>
+      <div class="kpi-value">30,3%</div>
+      <div class="kpi-delta">Alta actividad</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Tarde 15-18h</div>
+      <div class="kpi-value">7,9%</div>
+      <div class="kpi-delta warn">Oportunidad</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Almuerzo 11-15h</div>
+      <div class="kpi-value">3,5%</div>
+      <div class="kpi-delta down">Casi nula</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Desayuno</div>
+      <div class="kpi-value">0%</div>
+      <div class="kpi-delta">Sin actividad</div>
+    </div>
+  </div>
+
+  <div class="charts-grid full">
+    <div class="chart-card">
+      <div class="chart-title">Ventas por hora del día (acumulado del período)</div>
+      <div class="chart-sub">El 84% de las ventas ocurren entre 18:00 y 22:00 · Pico 19h-20h</div>
+      <div class="chart-wrap" style="height:260px">
+        <canvas id="ventasHora" role="img" aria-label="Distribución de ventas por hora del día acumuladas del período">Ventas por hora del día Kónico Tuluá</canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Ticket promedio por hora</div>
+      <div class="chart-sub">Hora de mayor ticket: 14h-15h (almuerzo fin de semana)</div>
+      <div class="chart-wrap" style="height:220px">
+        <canvas id="ticketHora" role="img" aria-label="Ticket promedio por hora del día">Ticket promedio por hora</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Oportunidades y estrategias por franja</div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+        <div style="background:var(--red-bg);border-left:3px solid var(--red);border-radius:6px;padding:12px">
+          <div style="font-size:12px;font-weight:600;color:var(--red);margin-bottom:4px">HORA VALLE · 12h–14h</div>
+          <div style="font-size:12px;color:#aaa">Sin actividad productiva. Apertura más tarde ahorra costos de personal. No hay demanda para desayuno ni almuerzo.</div>
+        </div>
+        <div style="background:var(--amber-bg);border-left:3px solid var(--amber);border-radius:6px;padding:12px">
+          <div style="font-size:12px;font-weight:600;color:var(--amber);margin-bottom:4px">OPORTUNIDAD · 15h–18h (Tarde)</div>
+          <div style="font-size:12px;color:#aaa">Solo 7,9% de ventas. Promo "After Office" con bebida + chips podría activar esta franja sin canibalizar la cena.</div>
+        </div>
+        <div style="background:var(--green-bg);border-left:3px solid var(--green);border-radius:6px;padding:12px">
+          <div style="font-size:12px;font-weight:600;color:var(--green);margin-bottom:4px">HORA PICO · 19h–21h</div>
+          <div style="font-size:12px;color:#aaa">58,3% de ventas. Concentrar personal, asegurar insumos llenos. Script de bebida + postre en este bloque tiene el mayor impacto.</div>
+        </div>
+        <div style="background:rgba(202,255,0,0.08);border-left:3px solid var(--lime);border-radius:6px;padding:12px">
+          <div style="font-size:12px;font-weight:600;color:var(--lime);margin-bottom:4px">PATRÓN · Mar y Jue = mayor ticket</div>
+          <div style="font-size:12px;color:#aaa">Martes y jueves tienen menos volumen pero ticket ~$46K vs ~$35K de viernes/lunes. Segmento premium a cultivar con combo especial.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ PLAN ══════════════════════ -->
+<section class="section" id="tab-plan">
+  <p class="section-title">Plan de acción 30–60 días</p>
+  <p class="section-sub">A partir del 20 de junio 2026 · Prioridades para equipo y socios</p>
+
+  <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px">
+    <div class="kpi-card" style="border-left:3px solid var(--red)">
+      <div class="kpi-label">Acciones críticas</div>
+      <div class="kpi-value" style="color:var(--red)">2</div>
+      <div class="kpi-delta">Esta semana</div>
+    </div>
+    <div class="kpi-card" style="border-left:3px solid var(--green)">
+      <div class="kpi-label">Acciones alto impacto</div>
+      <div class="kpi-value" style="color:var(--green)">4</div>
+      <div class="kpi-delta">7 días</div>
+    </div>
+    <div class="kpi-card" style="border-left:3px solid var(--amber)">
+      <div class="kpi-label">Acciones medio plazo</div>
+      <div class="kpi-value" style="color:var(--amber)">5</div>
+      <div class="kpi-delta">14–30 días</div>
+    </div>
+    <div class="kpi-card" style="border-left:3px solid var(--lime)">
+      <div class="kpi-label">Estratégicas</div>
+      <div class="kpi-value" style="color:var(--lime)">3</div>
+      <div class="kpi-delta">30–60 días</div>
+    </div>
+  </div>
+
+  <div class="sep">Semana 1 · 20-27 junio · Operativo crítico</div>
+  <div class="table-card">
+    <div class="plan-row">
+      <div class="plan-num critical">1</div>
+      <div><div class="plan-desc">Activar Rappi Tuluá: coordinar con asesor local, cargar menú, primera orden de prueba. Canal incremental sin costo de estructura adicional.</div></div>
+      <div><span class="badge badge-red">CRÍTICO</span></div>
+      <div style="font-size:12px;color:var(--muted)">1-3 días<br><strong style="color:var(--text)">Alejandro</strong></div>
+      <div class="plan-kpi">Rappi activo antes del 25/jun</div>
+    </div>
+    <div class="plan-row">
+      <div class="plan-num critical">2</div>
+      <div><div class="plan-desc">Recolectar 9 soportes faltantes ($6,4M sin factura): carne, camarones, redes sociales, pauta, nómina. Fotos de recibos esta semana.</div></div>
+      <div><span class="badge badge-red">CRÍTICO</span></div>
+      <div style="font-size:12px;color:var(--muted)">3 días<br><strong style="color:var(--text)">Wendy + Valentina</strong></div>
+      <div class="plan-kpi">0 pagos sin soporte</div>
+    </div>
+    <div class="plan-row">
+      <div class="plan-num high">3</div>
+      <div><div class="plan-desc">Script de bebida en caja: TODA orden sin bebida → "¿Le añadimos una limonada o Soda Hatsu?" Entrenar a Kelly y Sandra hoy mismo.</div></div>
+      <div><span class="badge badge-green">ALTO</span></div>
+      <div style="font-size:12px;color:var(--muted)">Inmediato<br><strong style="color:var(--text)">Kelly + Sandra</strong></div>
+      <div class="plan-kpi">Attach ≥75% en semana 2</div>
+    </div>
+    <div class="plan-row">
+      <div class="plan-num high">4</div>
+      <div><div class="plan-desc">Script postre hora pico 19-21h: Yeison o cajera ofrecen "¿Le damos el toque dulce final? KONI-NUTELLA" al terminar cada orden.</div></div>
+      <div><span class="badge badge-green">ALTO</span></div>
+      <div style="font-size:12px;color:var(--muted)">Inmediato<br><strong style="color:var(--text)">Yeison + cajeras</strong></div>
+      <div class="plan-kpi">Postre en &gt;20% órdenes</div>
+    </div>
+    <div class="plan-row">
+      <div class="plan-num high">5</div>
+      <div><div class="plan-desc">Definir en junta si el gasto de marketing $2,05M (15% ventas) fue costo excepcional de apertura o será recurrente. Si es recurrente, ajustar precio o volumen para mantener margen.</div></div>
+      <div><span class="badge badge-amber">URGENTE</span></div>
+      <div style="font-size:12px;color:var(--muted)">Esta semana<br><strong style="color:var(--text)">Valentina + Yovany</strong></div>
+      <div class="plan-kpi">Presupuesto mkt aprobado</div>
+    </div>
+  </div>
+
+  <div class="sep">Semanas 2-3 · 28 jun – 10 jul · Comercial</div>
+  <div class="table-card">
+    <div class="plan-row">
+      <div class="plan-num high">6</div>
+      <div><div class="plan-desc">"Sábado Kónico" mensual: evento con música + promo combo especial. Replicar el efecto del 13/jun ($3,1M). Invitar influencers + clientes recurrentes.</div></div>
+      <div><span class="badge badge-green">ALTO</span></div>
+      <div style="font-size:12px;color:var(--muted)">Sáb 28/jun<br><strong style="color:var(--text)">Alejandra + Valentina</strong></div>
+      <div class="plan-kpi">Ventas sáb &gt;$2,5M</div>
+    </div>
+    <div class="plan-row">
+      <div class="plan-num medium">7</div>
+      <div><div class="plan-desc">Combo "L-J Premium": plato + bebida premium + postre a precio especial. Elevar ticket entre semana desde $39.755 hacia $45.000.</div></div>
+      <div><span class="badge badge-amber">MEDIO</span></div>
+      <div style="font-size:12px;color:var(--muted)">7 días<br><strong style="color:var(--text)">Alejandro + Alejandra</strong></div>
+      <div class="plan-kpi">Ticket L-J &gt;$42.000</div>
+    </div>
+    <div class="plan-row">
+      <div class="plan-num medium">8</div>
+      <div><div class="plan-desc">Promo "After Office" 15-18h: bebida + chips o plátanos a precio combo para activar la franja tarde (hoy solo 7,9% de ventas).</div></div>
+      <div><span class="badge badge-amber">MEDIO</span></div>
+      <div style="font-size:12px;color:var(--muted)">10 días<br><strong style="color:var(--text)">Alejandra (pauta)</strong></div>
+      <div class="plan-kpi">Ventas tarde &gt;$200K/sem</div>
+    </div>
+    <div class="plan-row">
+      <div class="plan-num medium">9</div>
+      <div><div class="plan-desc">Reorientar sugerencia de bebidas hacia limonadas/sodas Hatsu vs. Agua (AGUA es la bebida #1 en volumen pero de menor margen).</div></div>
+      <div><span class="badge badge-amber">MEDIO</span></div>
+      <div style="font-size:12px;color:var(--muted)">Inmediato<br><strong style="color:var(--text)">Cajeras + Wendy</strong></div>
+      <div class="plan-kpi">Bebidas &gt;15% facturación</div>
+    </div>
+  </div>
+
+  <div class="sep">Mes 2 · Julio 2026 · Estructura y escalabilidad</div>
+  <div class="table-card">
+    <div class="plan-row">
+      <div class="plan-num medium">10</div>
+      <div><div class="plan-desc">Registrar gastos fijos en Form Pagos: arriendo, servicios públicos, internet, gas. Hoy no están capturados, lo que distorsiona el P&L real.</div></div>
+      <div><span class="badge badge-amber">URGENTE</span></div>
+      <div style="font-size:12px;color:var(--muted)">1 jul<br><strong style="color:var(--text)">Valentina</strong></div>
+      <div class="plan-kpi">100% gastos en Forms</div>
+    </div>
+    <div class="plan-row">
+      <div class="plan-num medium" style="background:rgba(202,255,0,0.12);color:var(--lime)">11</div>
+      <div><div class="plan-desc">Definir en junta si el marketing $2,05M (15% ventas) fue costo excepcional de apertura o será recurrente. Si se mantiene mensual, ajustar precios o volumen para no comprometer el margen operativo.</div></div>
+      <div><span class="badge badge-lime">ESTRATÉGICO</span></div>
+      <div style="font-size:12px;color:var(--muted)">Junta jul<br><strong style="color:var(--text)">Yovany + todos</strong></div>
+      <div class="plan-kpi">Presupuesto mkt mensual aprobado</div>
+    </div>
+    <div class="plan-row">
+      <div class="plan-num" style="font-size:10px">12</div>
+      <div><div class="plan-desc">Depurar 10 SKUs "perro" de baja rotación (CUBANO PIZZA, COMBO KONIZA, Salsas, YUQUITAS…) para simplificar la operación de cocina.</div></div>
+      <div><span class="badge badge-amber">MEDIO</span></div>
+      <div style="font-size:12px;color:var(--muted)">30 días<br><strong style="color:var(--text)">Yovany + Alejandro</strong></div>
+      <div class="plan-kpi">Menú &lt;25 SKUs activos</div>
+    </div>
+    <div class="plan-row">
+      <div class="plan-num medium" style="background:rgba(202,255,0,0.12);color:var(--lime)">13</div>
+      <div><div class="plan-desc">META EXPANSIÓN: alcanzar 3 meses consecutivos con utilidad positiva + ticket &gt;$45.000 como requisito para planear el segundo punto. Rappi puede añadir 15-25% sin costo incremental.</div></div>
+      <div><span class="badge badge-lime">ESTRATÉGICO</span></div>
+      <div style="font-size:12px;color:var(--muted)">Ago-Sep 2026<br><strong style="color:var(--text)">Yovany (junta)</strong></div>
+      <div class="plan-kpi">3 meses verdes → expansión</div>
+    </div>
+  </div>
+
+  <div style="background:rgba(202,255,0,0.06);border:1px solid rgba(202,255,0,0.2);border-radius:12px;padding:20px;margin-top:16px">
+    <div style="font-size:13px;font-weight:600;color:var(--lime);margin-bottom:8px">Norte estratégico · 90 días</div>
+    <div style="font-size:13px;color:#ccc;line-height:1.7">
+      El ticket actual ($40.644) superó la meta original de $35.000. La nueva barra es <strong style="color:var(--text)">$45.000 de ticket sostenido + $1.200.000/día de promedio</strong> durante 3 semanas consecutivas. Activar Rappi puede añadir un 15-25% de ingresos adicionales sin inversión incremental en personal ni local. Ese resultado, sostenido 3 meses, abre la conversación de expansión al segundo punto.
+    </div>
+  </div>
+</section>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+  if (!chartsDrawn[id]) { drawCharts(id); chartsDrawn[id] = true; }
+}
+
+const chartsDrawn = { resumen: false, ventas: false, financiero: false, flujo: false, productos: false, horarios: false, plan: false };
+
+const DIAS = ['7-jun','8-jun','9-jun','10-jun','11-jun','12-jun','13-jun','14-jun','15-jun','16-jun','17-jun','18-jun','19-jun'];
+const VENTAS = [989038,985620,764745,709748,902710,576340,3163915,1001295,1447820,741290,579995,528370,1273645];
+const TX = [25,30,19,18,18,17,63,28,38,13,17,13,35];
+const TICKETS = VENTAS.map((v,i) => Math.round(v/TX[i]));
+const EFECTIVO = [457940,488960,186395,319520,328320,240360,1267945,358675,987700,433690,378055,180440,641935];
+const TRANSF   = [531098,496660,578350,396428,574390,348380,1895970,642620,460120,307600,203100,347930,632710];
+const PAGOS    = [0,0,0,192,110700,0,666000,0,65126,705541,1643240,2190650,2295300];
+const PROPINAS = [4000,11331,3000,0,0,12400,22705,2020,17690,31610,1160,0,1000];
+
+const gOpts = {
+  responsive: true, maintainAspectRatio: false,
+  plugins: { legend: { display: false } },
+  scales: {
+    x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#666', font: { size: 11 } } },
+    y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#666', font: { size: 11 } } }
+  }
+};
+
+function fmt(v) { return '$' + Math.round(v).toLocaleString('es-CO'); }
+
+function drawCharts(tab) {
+  if (tab === 'ventas') {
+    const avg = Math.round(VENTAS.reduce((a,b)=>a+b,0)/VENTAS.length);
+    new Chart(document.getElementById('ventasDiarias'), {
+      type: 'bar',
+      data: {
+        labels: DIAS,
+        datasets: [
+          { label: 'Ventas', data: VENTAS,
+            backgroundColor: VENTAS.map((v,i) => i===6 ? '#CAFF00' : v < avg ? 'rgba(226,75,74,0.7)' : 'rgba(202,255,0,0.5)'),
+            borderRadius: 4 },
+          { label: 'Promedio', data: DIAS.map(()=>avg), type: 'line',
+            borderColor: 'rgba(202,255,0,0.4)', borderDash: [4,4], borderWidth: 1.5, pointRadius: 0, fill: false }
+        ]
+      },
+      options: { ...gOpts, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => fmt(c.raw) } } } }
+    });
+    new Chart(document.getElementById('ticketDia'), {
+      type: 'line',
+      data: { labels: DIAS, datasets: [
+        { data: TICKETS, borderColor: '#CAFF00', backgroundColor: 'rgba(202,255,0,0.1)', borderWidth: 2, pointRadius: 4, pointBackgroundColor: '#CAFF00', fill: true, tension: 0.3 },
+        { data: DIAS.map(()=>35000), borderColor: 'rgba(255,100,100,0.5)', borderDash: [4,4], borderWidth: 1.5, pointRadius: 0, fill: false }
+      ]},
+      options: { ...gOpts, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => fmt(c.raw) } } } }
+    });
+    new Chart(document.getElementById('txDia'), {
+      type: 'bar',
+      data: { labels: DIAS, datasets: [{ data: TX, backgroundColor: TX.map((v,i)=>i===6?'#CAFF00':'rgba(202,255,0,0.4)'), borderRadius: 4 }] },
+      options: { ...gOpts }
+    });
+  }
+
+  if (tab === 'financiero') {
+    new Chart(document.getElementById('gastosCat'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Nómina', 'Insumos', 'Marketing', 'Aseo', 'Otros OPEX', 'CAPEX'],
+        datasets: [{ data: [2936526,2316163,2050000,74400,152700,290000],
+          backgroundColor: ['#E24B4A','#1D9E75','#7C3AED','#888780','#378ADD','#BA7517'],
+          borderWidth: 0, hoverOffset: 4 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+        cutout: '65%' }
+    });
+    const wks = ['7-13 jun (sem 1)', '14-19 jun (sem 2)'];
+    new Chart(document.getElementById('ingVsGasto'), {
+      type: 'bar',
+      data: {
+        labels: wks,
+        datasets: [
+          { label: 'Ingresos', data: [7126536,6563255], backgroundColor: 'rgba(202,255,0,0.6)', borderRadius: 4 },
+          { label: 'Gastos', data: [776892+666000, 7677749-776892-666000], backgroundColor: 'rgba(226,75,74,0.6)', borderRadius: 4 }
+        ]
+      },
+      options: { ...gOpts, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => fmt(c.raw) } } } }
+    });
+  }
+
+  if (tab === 'flujo') {
+    let acum = 0;
+    const flujos = VENTAS.map((v,i) => { acum += (v - PAGOS[i]); return Math.round(acum); });
+    new Chart(document.getElementById('flujoDiario'), {
+      type: 'bar',
+      data: {
+        labels: DIAS,
+        datasets: [
+          { label: 'Ingresos', data: VENTAS, backgroundColor: 'rgba(202,255,0,0.45)', borderRadius: 3 },
+          { label: 'Pagos', data: PAGOS.map(v=>-v), backgroundColor: 'rgba(226,75,74,0.55)', borderRadius: 3 },
+          { label: 'Flujo acumulado', data: flujos, type: 'line', borderColor: '#60A5FA', borderWidth: 2, pointRadius: 3, pointBackgroundColor: '#60A5FA', fill: false, yAxisID: 'y1' }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => fmt(Math.abs(c.raw)) } } },
+        scales: {
+          x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#666', font: { size: 11 } }, stacked: true },
+          y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#666', font: { size: 11 }, callback: v => fmt(Math.abs(v)) }, stacked: true },
+          y1: { position: 'right', grid: { display: false }, ticks: { color: '#60A5FA', font: { size: 10 }, callback: v => fmt(v) } }
+        }
+      }
+    });
+    new Chart(document.getElementById('mixPago'), {
+      type: 'bar',
+      data: { labels: DIAS, datasets: [
+        { label: 'Efectivo', data: EFECTIVO, backgroundColor: 'rgba(29,158,117,0.7)', borderRadius: 3 },
+        { label: 'Transferencias', data: TRANSF, backgroundColor: 'rgba(55,138,221,0.6)', borderRadius: 3 }
+      ]},
+      options: {
+        ...gOpts, plugins: { legend: { display: false } },
+        scales: { ...gOpts.scales, x: { ...gOpts.scales.x, stacked: true }, y: { ...gOpts.scales.y, stacked: true, ticks: { ...gOpts.scales.y.ticks, callback: v => fmt(v) } } }
+      }
+    });
+    new Chart(document.getElementById('propinasDia'), {
+      type: 'bar',
+      data: { labels: DIAS, datasets: [{ data: PROPINAS, backgroundColor: 'rgba(202,255,0,0.5)', borderRadius: 3 }] },
+      options: { ...gOpts, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => fmt(c.raw) } } }, scales: { ...gOpts.scales, y: { ...gOpts.scales.y, ticks: { ...gOpts.scales.y.ticks, callback: v => fmt(v) } } } }
+    });
+  }
+
+  if (tab === 'productos') {
+    const prods = ['KONIZA','KON-PLETO','ROPA VIEJA','IKÓNICO','BUFALO SOM.','HAWAIANO','KONI-NUT.','P.NORTEÑO'];
+    const facts = [2959000,2745000,1694600,1497000,595400,415800,270300,338300];
+    new Chart(document.getElementById('topProductos'), {
+      type: 'bar',
+      data: {
+        labels: prods,
+        datasets: [{ data: facts, backgroundColor: facts.map((_,i)=>i<2?'#CAFF00':'rgba(202,255,0,0.45)'), borderRadius: 4 }]
+      },
+      options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => fmt(c.raw) } } },
+        scales: { x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#666', font:{size:10}, callback: v => '$' + (v/1000).toFixed(0)+'K' } }, y: { grid: { display: false }, ticks: { color: '#ccc', font:{size:11} } } }
+      }
+    });
+    new Chart(document.getElementById('mixCat'), {
+      type: 'doughnut',
+      data: {
+        labels: ['KONI-COMBOS','KONI-MAIZ','Bebidas','KONI-PIZZA','Acompañantes','Postre'],
+        datasets: [{ data: [7509000,3520400,1696400,1056300,308100,270300],
+          backgroundColor: ['#CAFF00','#1D9E75','#378ADD','#BA7517','#888780','#E24B4A'],
+          borderWidth: 0, hoverOffset: 4 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, cutout: '60%' }
+    });
+  }
+
+  if (tab === 'horarios') {
+    const horas = ['12h','13h','14h','15h','16h','17h','18h','19h','20h','21h','22h','23h'];
+    const ventasH = [0,60420,408375,486165,226300,363060,1581370,3297385,3040953,2843075,1137818,130080];
+    const txH = [0,2,7,7,7,15,38,74,74,70,37,3];
+    const ticketH = horas.map((_,i) => txH[i]>0 ? Math.round(ventasH[i]/txH[i]) : 0);
+    new Chart(document.getElementById('ventasHora'), {
+      type: 'bar',
+      data: {
+        labels: horas,
+        datasets: [{ data: ventasH,
+          backgroundColor: ventasH.map((v,i) => {
+            if (i>=6 && i<=8) return '#CAFF00';
+            if (i>=9 && i<=10) return 'rgba(202,255,0,0.5)';
+            if (v>0) return 'rgba(245,158,11,0.55)';
+            return 'rgba(255,255,255,0.08)';
+          }), borderRadius: 4 }]
+      },
+      options: { ...gOpts, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => fmt(c.raw) } } }, scales: { ...gOpts.scales, y: { ...gOpts.scales.y, ticks: { ...gOpts.scales.y.ticks, callback: v => '$' + (v/1000000).toFixed(1)+'M' } } } }
+    });
+    new Chart(document.getElementById('ticketHora'), {
+      type: 'line',
+      data: {
+        labels: horas,
+        datasets: [{ data: ticketH.map(v=>v||null), borderColor: '#F59E0B', backgroundColor: 'rgba(245,158,11,0.1)', borderWidth: 2, pointRadius: 4, pointBackgroundColor: '#F59E0B', fill: true, tension: 0.3, spanGaps: true }]
+      },
+      options: { ...gOpts, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => fmt(c.raw) } } }, scales: { ...gOpts.scales, y: { ...gOpts.scales.y, ticks: { ...gOpts.scales.y.ticks, callback: v => fmt(v) } } } }
+    });
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  drawCharts('resumen');
+  chartsDrawn['resumen'] = true;
+});
+</script>
+</body>
+</html>
